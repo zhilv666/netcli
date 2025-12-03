@@ -1,13 +1,9 @@
 package model
 
 type ClassRoom struct {
-	ID      string
-	Name    string
-	Addr    string
-	Mask    string
-	Gateway string
-}
-
-func (c ClassRoom) GetName() string {
-	return c.Name
+	ID      string `mapstructure:"id"`
+	Name    string `mapstructure:"name"`
+	Addr    string `mapstructure:"addr"`
+	Mask    string `mapstructure:"mask"`
+	Gateway string `mapstructure:"gateway"`
 }

@@ -2,10 +2,10 @@ package cmd
 
 import (
 	"fmt"
-	stdnet "net"
+	"net"
 
 	"netcli/internal/constants"
-	"netcli/internal/net"
+	netmod "netcli/internal/net"
 
 	"github.com/spf13/cobra"
 )
@@ -16,30 +16,25 @@ var dhcpCmd = &cobra.Command{
 	Short: "将指定网卡改为 DHCP 自动获取 IP",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		// 检查管理员权限
-		if !net.IsAdmin() {
+		if !netmod.IsAdmin() {
 			fmt.Println("程序需要管理员权限，尝试提升...")
-			return net.RunAsAdmin()
+			return netmod.RunAsAdmin()
 		}
 
 		// 获取所有网卡
-		ifaces, err := stdnet.Interfaces()
+		ifaces, err := net.Interfaces()
 		if err != nil {
 			return fmt.Errorf("获取网卡失败: %w", err)
 		}
 
-		var nics []net.NetIfWrap
-		for _, i := range ifaces {
-			nics = append(nics, net.NetIfWrap{i})
-		}
-
 		// 用户选择网卡
-		nic, err := net.ChooseNic(nics, constants.DefaultDHCPMsg)
+		nic, err := netmod.ChooseNic(ifaces, constants.DefaultDHCPMsg)
 		if err != nil {
 			return err
 		}
 
 		// 执行 netsh 命令设置 DHCP
-		if err := net.SetDHCP(nic); err != nil {
+		if err := netmod.SetDHCP(nic); err != nil {
 			return err
 		}
 
